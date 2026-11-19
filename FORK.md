@@ -1,0 +1,50 @@
+# hooks-adapter (локальный форк)
+
+Форк пакета `hooks-adapter` 0.1.0, вендорен 18.11.2026 в репозиторий `agents`, а 19.11.2026 переехал в репозиторий `dsh`, чтобы правки не терялись при переустановке плагина и были в общем git.
+
+- Апстрим: https://github.com/JohnXu22786/hooks-adapter
+- Коммит, с которого снят каталог: `bc9886481651f12a8fc79cd74061d8d505552060` (2026-09-30)
+- Профиль DSH `desktop` подключает этот каталог ссылкой (`link:C:/CloudFactory/repo/dsh/dsh/plugins/hooks-adapter` в `package.json` профиля), а не с GitHub.
+
+## Что изменено против апстрима
+
+Все правки сделаны вендорно: `lib/` и `dsh/` в этом пакете и есть исходники (сборки нет), поэтому менялись они напрямую, вместе с тестами и документацией.
+
+### 1. Источник внедряемого контекста: `dsh/plugin.js`
+
+Было `{ kind: 'plugin', plugin: 'hooks-adapter' }` — отозванная в формате сессии v4 форма. Стало `{ kind: `plugin:${name}` }` → `plugin:hooks-adapter`.
+
+Причина: v4 отказывает в записи сообщения с catch-all `plugin` (`format v4 message requires a producer-owned source kind`). Плагин вставляет контекст хука как пользовательское сообщение, поэтому отказ убивает ход **до** обращения к модели: в панели запроса видно 76 мс и 0 вызовов инструментов, в логе сессии — последнее событие `hook/invoked` и тишина. Воспроизводится только на тех промптах, где хук реально вернул контекст (у нас — хуки памяти `~/.claude/settings.json`, ответ на идентификатор вроде `EFF-25480`).
+
+`plugin:<имя>` — то же написание, что выводит миграция v3→v4 из исторической записи `{ kind: 'plugin', plugin: 'hooks-adapter' }`, поэтому старые и новые записи дают одну личность производителя.
+
+Тест: `test/plugin.test.js` → «UserPromptSubmit denial rejects the step…» (ожидание обновлено на `plugin:hooks-adapter`).
+
+### 2. Сырой JSON больше не дублируется в контекст: `lib/contract.js`
+
+`decodeOutcome` помечает исход, у которого stdout разобран как структурированный JSON-ответ хука (`stdoutStructured`), а `foldOutcomes` не добавляет такой stdout вторым блоком контекста при `contextFromStdout`.
+
+Было: хук печатает `{"hookSpecificOutput": {"additionalContext": "…"}}`, и модель получала два блока — сам текст и его JSON-обёртку. Стало: один блок. Плоский текст и битый JSON по-прежнему попадают в контекст как раньше.
+
+Тесты: `test/contract.test.js` → «structured JSON stdout is not repeated as raw context», «malformed JSON on a clean exit stays plain-text context».
+
+### 3. Документация: `docs/CONTRACT.md`
+
+Уточнены три места (таблица кодов выхода, разбор stdout JSON, правило слияния контекстов) — что разобранный JSON не учитывается повторно.
+
+## Проверка
+
+```bash
+node --test test/*.test.js
+```
+
+113 тестов, все проходят. Дополнительно правка источника проверена кодеком DSH: `releasedV4SessionFormatCodec.encodeEvent` отвергает старую форму с тем самым текстом ошибки и принимает новую.
+
+## Синхронизация с апстримом
+
+```bash
+git clone --depth 1 https://github.com/JohnXu22786/hooks-adapter /tmp/hooks-adapter-upstream
+diff -r /tmp/hooks-adapter-upstream . --exclude=.git
+```
+
+Чужие изменения переносятся вручную. После каждого обновления проверять, что правки 1 и 2 на месте: в апстриме на 18.11.2026 обе не исправлены. Полезно отправить их в апстрим отдельным PR — тогда синхронизация перестанет их терять.
