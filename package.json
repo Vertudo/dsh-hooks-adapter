@@ -1,6 +1,6 @@
 {
-  "name": "hooks-adapter",
-  "version": "0.1.0",
+  "name": "dsh-hooks-adapter",
+  "version": "0.1.1",
   "description": "A universal hooks compatibility layer: run hooks declared in Claude Code / Codex / opencode / native configs on the DeepSeek Harness, with shell, webhook, oracle and proxy handlers.",
   "type": "module",
   "main": "./dsh/plugin.js",

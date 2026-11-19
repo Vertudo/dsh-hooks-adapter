@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-11-19
+
+Fork-only release: the package moved to its own repository and is renamed
+`dsh-hooks-adapter`, so the repository and the npm name match. The DSH plugin id, the
+`hooks-adapter` CLI command and the injected-context source `plugin:hooks-adapter` are
+unchanged — see FORK.md.
+
 ## 0.1.0 — 2026-08-17
 
 Initial release: a universal hooks compatibility layer for DeepSeek Harness (dsh).

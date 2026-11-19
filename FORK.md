@@ -1,10 +1,23 @@
-# hooks-adapter (локальный форк)
+# dsh-hooks-adapter (локальный форк `hooks-adapter`)
 
-Форк пакета `hooks-adapter` 0.1.0, вендорен 18.11.2026 в репозиторий `agents`, а 19.11.2026 переехал в репозиторий `dsh/core`, чтобы правки не терялись при переустановке плагина и были в общем git.
+Форк пакета `hooks-adapter` 0.1.0: вендорен 18.11.2026 в репозиторий `agents`,
+19.11.2026 переехал в `dsh/core`, затем выделен в отдельный репозиторий
+`dsh-hooks-adapter` — чтобы правки не терялись при переустановке плагина и были
+в общем git.
 
 - Апстрим: https://github.com/JohnXu22786/hooks-adapter
 - Коммит, с которого снят каталог: `bc9886481651f12a8fc79cd74061d8d505552060` (2026-09-30)
-- Профиль DSH `desktop` подключает этот каталог ссылкой (`link:C:/CloudFactory/repo/dsh/core/plugins/hooks-adapter` в `package.json` профиля), а не с GitHub.
+- Репозиторий: https://git.effectivetrade.ru/dsh/dsh-hooks-adapter, локальный чекаут
+  `C:\CloudFactory\repo\dsh\dsh-hooks-adapter`.
+- Пакет переименован в `dsh-hooks-adapter` — имя репозитория и `name` в `package.json`
+  совпадают. Идентификатор плагина в DSH остался `hooks-adapter`: на него завязаны
+  `export const name` в `dsh/plugin.js`, `cordis.patch.yml` и источник внедряемого
+  контекста `plugin:hooks-adapter` (см. правку 1 ниже), а исторические записи сессий
+  выводятся в это же имя. Команда CLI тоже осталась `hooks-adapter` (`bin` в
+  `package.json`), как и в документации.
+- Профиль DSH `desktop` подключает этот каталог ссылкой
+  (`link:C:/CloudFactory/repo/dsh/dsh-hooks-adapter` в `package.json` профиля), а не
+  с GitHub.
 
 ## Что изменено против апстрима
 
