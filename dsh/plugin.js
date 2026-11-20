@@ -64,6 +64,9 @@ export function apply(ctx, config = {}) {
     ctx.logger.warn(`hooks-adapter: [${d.severity}] ${d.file ? `${d.file}: ` : ''}${d.message}`)
   }
 
+  // Turns whose Stop hook already denied and steered: reported back as `stop_hook_active`.
+  const steeredTurn = new WeakMap()
+
   // Track detached runs so disposal aborts them and drains continuations.
   const controller = new AbortController()
   const inflight = new Set()
@@ -290,11 +293,17 @@ export function apply(ctx, config = {}) {
   // --- Stop: steer to continue when denied ---
   ctx.on('agent/turn-stopping', async ({ agent, turn, signal }) => {
     if (!agent) return
-    const payload = buildPayload('claude', canonicalFor('claude', 'Stop'), { ...baseData(agent), stopHookActive: false })
+    // Claude Code reports `stop_hook_active` so a Stop hook can tell its own continuation from a fresh
+    // turn and not loop. dsh has no such flag, so remember the turn we steered and report it on the next
+    // stop of that same turn; a new turn has a new key and the hook is free to deny again.
+    const key = String(turn ?? lastTurn(agent) ?? '')
+    const repeated = key !== '' && steeredTurn.get(agent) === key
+    const payload = buildPayload('claude', canonicalFor('claude', 'Stop'), { ...baseData(agent), stopHookActive: repeated })
     const result = await runPoint('Stop', '', payload, { agent, turn, signal })
     if (result.outcome.decision === 'deny') {
       const text = result.outcome.reason ?? 'continue: blocked by Stop hook'
       agent.steer(await userMessage(blocks([text])))
+      if (key !== '') steeredTurn.set(agent, key)
     }
   })
 

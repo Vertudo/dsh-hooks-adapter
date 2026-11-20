@@ -193,6 +193,38 @@ test('plugin: Stop denial steers the agent to continue', async () => {
   rmSync(dir, { recursive: true, force: true })
 })
 
+test('plugin: stop_hook_active is reported on the repeated stop of the same turn', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hooks-adapter-stop-active-'))
+  mkdirSync(join(dir, '.claude'))
+  writeFileSync(
+    join(dir, '.claude', 'settings.json'),
+    JSON.stringify({
+      hooks: {
+        Stop: [{ hooks: [{ type: 'command', command: `node "${script('deny-unless-stop-active.mjs')}"` }] }],
+      },
+    }),
+  )
+  const harness = makeHarness()
+  apply(harness.ctx, { configPath: join(dir, '.claude', 'settings.json') })
+  const agent = makeAgent()
+  const stop = () =>
+    harness.handlers.get('agent/turn-stopping')({ agent, turn: 3, signal: new AbortController().signal })
+
+  await stop()
+  assert.equal(agent.steered.length, 1, 'first stop is denied and the agent is steered')
+
+  // Same turn again: the hook sees stop_hook_active and allows the turn to end.
+  await stop()
+  assert.equal(agent.steered.length, 1, 'repeated stop is not steered twice')
+
+  // A new turn starts: the flag resets, so the hook may deny again.
+  agent.session.events.push({ type: 'turn/start', data: { turn: 4 } })
+  await harness.handlers.get('agent/turn-stopping')({ agent, turn: 4, signal: new AbortController().signal })
+  assert.equal(agent.steered.length, 2, 'a new turn is denied again')
+
+  rmSync(dir, { recursive: true, force: true })
+})
+
 test('plugin: SessionStart context is injected once the detached hook settles', async () => {
   const dir = makeProject()
   const harness = makeHarness()

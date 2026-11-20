@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-11-20
+
+Fork-only fix: the `Stop` hook now receives `stop_hook_active: true` on the repeated stop of a turn
+whose first stop it denied, so a denying Stop hook can end the turn instead of looping. dsh has no
+such flag, so the plugin tracks the steered turn itself; a new turn resets it. See FORK.md, правка 4.
+
 ## 0.1.1 — 2026-11-19
 
 Fork-only release: the package moved to its own repository and is renamed
