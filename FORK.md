@@ -53,13 +53,21 @@
 
 Тест: `test/plugin.test.js` → «stop_hook_active is reported on the repeated stop of the same turn», скрипт `test-support/scripts/deny-unless-stop-active.mjs`.
 
+### 5. Имя пакета в манифесте бандла: `cordis.patch.yml`
+
+В строке `insert` осталось `name: hooks-adapter` от апстрима. После переименования пакета в `dsh-hooks-adapter` DSH импортировал несуществующий модуль и плагин не включался: `dsh: warning: 1 entry did not activate hooks-adapter (hooks-adapter): failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'hooks-adapter' imported from C:\Users\dever\.dsh\profiles\desktop\`.
+
+Разделены два поля: `id` — идентификатор плагина в DSH, он остаётся `hooks-adapter` (на него завязан источник внедряемого контекста `plugin:hooks-adapter`); `name` — имя пакета для `import`, оно обязано совпадать с `package.json`, теперь `dsh-hooks-adapter`. То же у соседних бандлов в профиле: `id: budget` / `name: dsh-budget`, `id: browser` / `name: dsh-browser`.
+
+Тест: `test/manifest.test.js` — сверяет `name` с `package.json`, `id` с `export const name` из `dsh/plugin.js`. Расхождение ловится до установки, а не сообщением «плагин не включился».
+
 ## Проверка
 
 ```bash
 node --test test/*.test.js
 ```
 
-114 тестов, все проходят. Дополнительно правка источника проверена кодеком DSH: `releasedV4SessionFormatCodec.encodeEvent` отвергает старую форму с тем самым текстом ошибки и принимает новую.
+116 тестов, все проходят. Дополнительно правка источника проверена кодеком DSH: `releasedV4SessionFormatCodec.encodeEvent` отвергает старую форму с тем самым текстом ошибки и принимает новую.
 
 ## Синхронизация с апстримом
 
@@ -68,4 +76,4 @@ git clone --depth 1 https://github.com/JohnXu22786/hooks-adapter /tmp/hooks-adap
 diff -r /tmp/hooks-adapter-upstream . --exclude=.git
 ```
 
-Чужие изменения переносятся вручную. После каждого обновления проверять, что правки 1, 2 и 4 на месте: в апстриме на 18.11.2026 ни одна не исправлена. Полезно отправить их в апстрим отдельным PR — тогда синхронизация перестанет их терять.
+Чужие изменения переносятся вручную. После каждого обновления проверять, что правки 1, 2, 4 и 5 на месте: в апстриме на 18.11.2026 ни одна не исправлена. Полезно отправить их в апстрим отдельным PR — тогда синхронизация перестанет их терять.

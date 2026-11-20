@@ -1,9 +1,12 @@
-# The layer this bundle contributes. When a profile lists hooks-adapter,
+# The layer this bundle contributes. When a profile lists dsh-hooks-adapter,
 # this row is inserted into the plugin tree and the harness calls
 # apply(ctx, config) from dsh/plugin.js with the config below.
+# `id` — идентификатор плагина в DSH (на него завязан источник контекста plugin:hooks-adapter,
+# см. FORK.md); `name` — имя пакета для import и обязан совпадать с package.json, иначе
+# ERR_MODULE_NOT_FOUND и плагин не включается.
 - insert:
     - id: hooks-adapter
-      name: hooks-adapter
+      name: dsh-hooks-adapter
       config:
         # Discover the standard hook config locations in the working
         # directory and the user home (see docs/CONFIG.md). Set to false

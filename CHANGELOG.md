@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — 2026-11-20
+
+Fork-only fix: `cordis.patch.yml` still carried `name: hooks-adapter` after the package was renamed,
+so dsh failed to import the bundle (`ERR_MODULE_NOT_FOUND`) and the plugin did not activate. `name`
+now matches `package.json`; `id` stays `hooks-adapter`. See FORK.md, правка 5.
+
 ## 0.1.2 — 2026-11-20
 
 Fork-only fix: the `Stop` hook now receives `stop_hook_active: true` on the repeated stop of a turn
