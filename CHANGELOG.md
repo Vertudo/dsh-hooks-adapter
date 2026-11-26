@@ -10,7 +10,8 @@ added to `files`. Docs now install `dsh-hooks-adapter` (npm name or the
 count in the README tree is corrected to 116. FORK.md is cleaned up for the public
 repo (internal host and local paths removed). A Russian README (`README.ru.md`)
 joins the language switcher. CI: `.github/workflows/check.yml` runs the test
-suite on Linux and Windows, Node 18 and 22.
+suite on Linux and Windows, Node 18 and 22. The `bin` target lost its `./` prefix —
+npm 11 considers such a target invalid and silently drops `bin` at publish.
 
 ## 0.1.3 — 2026-11-20
 
