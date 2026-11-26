@@ -1,23 +1,20 @@
-# dsh-hooks-adapter (локальный форк `hooks-adapter`)
+# dsh-hooks-adapter (форк `hooks-adapter`)
 
-Форк пакета `hooks-adapter` 0.1.0: вендорен 18.11.2026 в репозиторий `agents`,
-19.11.2026 переехал в `dsh/core`, затем выделен в отдельный репозиторий
-`dsh-hooks-adapter` — чтобы правки не терялись при переустановке плагина и были
-в общем git.
+Форк пакета `hooks-adapter` 0.1.0, вендорен 18.11.2026. Правки, которых нет в
+апстриме, собраны в отдельном репозитории — чтобы они не терялись при
+переустановке плагина и жили в общем git.
 
 - Апстрим: https://github.com/JohnXu22786/hooks-adapter
 - Коммит, с которого снят каталог: `bc9886481651f12a8fc79cd74061d8d505552060` (2026-09-30)
-- Репозиторий: https://git.effectivetrade.ru/dsh/dsh-hooks-adapter, локальный чекаут
-  `C:\CloudFactory\repo\dsh\dsh-hooks-adapter`.
+- Репозиторий: https://github.com/Vertudo/dsh-hooks-adapter
 - Пакет переименован в `dsh-hooks-adapter` — имя репозитория и `name` в `package.json`
   совпадают. Идентификатор плагина в DSH остался `hooks-adapter`: на него завязаны
   `export const name` в `dsh/plugin.js`, `cordis.patch.yml` и источник внедряемого
   контекста `plugin:hooks-adapter` (см. правку 1 ниже), а исторические записи сессий
   выводятся в это же имя. Команда CLI тоже осталась `hooks-adapter` (`bin` в
   `package.json`), как и в документации.
-- Профиль DSH `desktop` подключает этот каталог ссылкой
-  (`link:C:/CloudFactory/repo/dsh/dsh-hooks-adapter` в `package.json` профиля), а не
-  с GitHub.
+- Локальный чекаут можно подключать в профиль DSH ссылкой `link:<путь>` вместо
+  установки из git/npm.
 
 ## Что изменено против апстрима
 
@@ -27,7 +24,7 @@
 
 Было `{ kind: 'plugin', plugin: 'hooks-adapter' }` — отозванная в формате сессии v4 форма. Стало `{ kind: `plugin:${name}` }` → `plugin:hooks-adapter`.
 
-Причина: v4 отказывает в записи сообщения с catch-all `plugin` (`format v4 message requires a producer-owned source kind`). Плагин вставляет контекст хука как пользовательское сообщение, поэтому отказ убивает ход **до** обращения к модели: в панели запроса видно 76 мс и 0 вызовов инструментов, в логе сессии — последнее событие `hook/invoked` и тишина. Воспроизводится только на тех промптах, где хук реально вернул контекст (у нас — хуки памяти `~/.claude/settings.json`, ответ на идентификатор вроде `EFF-25480`).
+Причина: v4 отказывает в записи сообщения с catch-all `plugin` (`format v4 message requires a producer-owned source kind`). Плагин вставляет контекст хука как пользовательское сообщение, поэтому отказ убивает ход **до** обращения к модели: в панели запроса видно 76 мс и 0 вызовов инструментов, в логе сессии — последнее событие `hook/invoked` и тишина. Воспроизводится только на тех промптах, где хук реально вернул контекст (например, хук из `~/.claude/settings.json`, отвечающий на идентификатор в запросе).
 
 `plugin:<имя>` — то же написание, что выводит миграция v3→v4 из исторической записи `{ kind: 'plugin', plugin: 'hooks-adapter' }`, поэтому старые и новые записи дают одну личность производителя.
 
@@ -55,7 +52,7 @@
 
 ### 5. Имя пакета в манифесте бандла: `cordis.patch.yml`
 
-В строке `insert` осталось `name: hooks-adapter` от апстрима. После переименования пакета в `dsh-hooks-adapter` DSH импортировал несуществующий модуль и плагин не включался: `dsh: warning: 1 entry did not activate hooks-adapter (hooks-adapter): failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'hooks-adapter' imported from C:\Users\dever\.dsh\profiles\desktop\`.
+В строке `insert` осталось `name: hooks-adapter` от апстрима. После переименования пакета в `dsh-hooks-adapter` DSH импортировал несуществующий модуль и плагин не включался: `dsh: warning: 1 entry did not activate hooks-adapter (hooks-adapter): failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'hooks-adapter'`.
 
 Разделены два поля: `id` — идентификатор плагина в DSH, он остаётся `hooks-adapter` (на него завязан источник внедряемого контекста `plugin:hooks-adapter`); `name` — имя пакета для `import`, оно обязано совпадать с `package.json`, теперь `dsh-hooks-adapter`. То же у соседних бандлов в профиле: `id: budget` / `name: dsh-budget`, `id: browser` / `name: dsh-browser`.
 

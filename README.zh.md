@@ -1,4 +1,4 @@
-[English](README.md)
+[English](README.md) · [Русский](README.ru.md)
 
 # dsh-hooks-adapter
 
