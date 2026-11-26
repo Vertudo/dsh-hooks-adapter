@@ -1,12 +1,15 @@
 {
   "name": "dsh-hooks-adapter",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A universal hooks compatibility layer: run hooks declared in Claude Code / Codex / opencode / native configs on the DeepSeek Harness, with shell, webhook, oracle and proxy handlers.",
+  "icon": "icon.svg",
   "type": "module",
   "main": "./dsh/plugin.js",
   "exports": {
     ".": "./dsh/plugin.js",
     "./cli": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -15,23 +18,41 @@
   "files": [
     "lib",
     "dsh",
-    "cordis.patch.yml",
     "docs",
     "examples",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "README.zh.md"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=18",
+    "dsh": ">=0.2.2 <0.3.0"
   },
   "license": "MIT",
+  "author": "Vertudo",
   "keywords": [
     "dsh",
+    "dsh-plugin",
     "deepseek-harness",
     "hooks",
+    "hooks-adapter",
     "plugin"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vertudo/dsh-hooks-adapter.git"
+  },
+  "homepage": "https://github.com/Vertudo/dsh-hooks-adapter#readme",
+  "bugs": {
+    "url": "https://github.com/Vertudo/dsh-hooks-adapter/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

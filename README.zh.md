@@ -1,6 +1,6 @@
 [English](README.md)
 
-# hooks-adapter
+# dsh-hooks-adapter
 
 一个面向 DeepSeek Harness（dsh）的 **hooks 配置兼容层**：读取主流 agent harness 已有的 hooks 配置文件（如 `.claude/settings.json` 中的 hooks 声明、`.codex/hooks.json`、`opencode.json` 的 hooks 段），把它们的生命周期事件映射到 dsh 的扩展点，并执行 **shell / webhook / oracle / proxy** 四类 handler——让同一份 hooks 配置在不同的 harness 之间原样复用。
 
@@ -11,9 +11,11 @@
 - 三种接入方式：dsh 插件（Cordis `apply`）、stdio JSON-lines 协议（任意宿主）、一次性 CLI
 
 ```
-hooks-adapter/
+dsh-hooks-adapter/
 ├── package.json        # dsh bundle 清单（dsh.bundle + exports）
 ├── cordis.patch.yml    # 组合包层：向插件树插入本插件
+├── locale/             # 插件卡片文案（en、ru），供 DSH 插件面板使用
+├── icon.svg            # 插件卡片图标
 ├── dsh/plugin.js       # dsh 入口：Cordis 插件（name + apply(ctx, config)）
 ├── lib/                # 运行时核心（可独立于 dsh 使用）
 │   ├── index.js        # CLI 入口 + 编程接口导出
@@ -27,7 +29,7 @@ hooks-adapter/
 │   └── serve.js        # stdio JSON-lines 协议服务
 ├── docs/               # 配置格式、事件映射、契约、接入说明、CLI 指南
 ├── examples/           # 四方言示例配置 + 本地 mock LLM
-└── test/               # node:test 测试（111 项）
+└── test/               # node:test 测试（116 项）
 ```
 
 ## 它能做什么
@@ -74,7 +76,7 @@ hooks-adapter/
 
 ```sh
 # 在包含本插件 checkout 的目录中
-dsh plugin --profile demo add ./hooks-adapter
+dsh plugin --profile demo add ./dsh-hooks-adapter
 dsh --profile demo
 ```
 
@@ -94,10 +96,12 @@ dsh --profile demo
 
 ## 在 DSH 中安装
 
-直接用 dsh 插件命令从 GitHub 仓库安装：
+从 npm 安装，或直接从 GitHub 仓库安装：
 
 ```sh
-dsh plugin --profile demo add github:JohnXu22786/hooks-adapter
+dsh plugin --profile demo add dsh-hooks-adapter
+# npm 包发布前也可以：
+dsh plugin --profile demo add github:Vertudo/dsh-hooks-adapter
 ```
 
 本包是 dsh bundle（`dsh.bundle.patch` → `cordis.patch.yml`），添加后即插入插件树，下次启动 dsh 时自动发现 hooks 配置。卸载：
@@ -123,6 +127,8 @@ node lib/index.js run --event PreToolUse --payload payload.json
 node lib/index.js dump                # 打印合并后的生效配置
 node lib/index.js list                # 列出发现到的配置文件
 ```
+
+CLI 完整参考：[docs/CLI.md](docs/CLI.md)。
 
 ## 配置从哪里来
 
@@ -177,7 +183,7 @@ node lib/index.js list                # 列出发现到的配置文件
 node --test
 ```
 
-（默认测试发现模式即可跑全部 111 项测试；辅助脚本在 `test-support/`，不会被误当测试。）
+（默认测试发现模式即可跑全部 116 项测试；辅助脚本在 `test-support/`，不会被误当测试。）
 
 ## 许可证
 

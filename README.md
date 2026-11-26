@@ -1,6 +1,6 @@
 [简体中文](README.zh.md)
 
-# hooks-adapter
+# dsh-hooks-adapter
 
 A **hooks configuration compatibility layer** for DeepSeek Harness (dsh): it reads existing hooks config files from mainstream agent harnesses (such as the hooks declarations in `.claude/settings.json`, `.codex/hooks.json`, and the hooks section of `opencode.json`), maps their lifecycle events to dsh extension points, and executes four kinds of handlers — **shell / webhook / oracle / proxy** — so the same hooks config can be reused as-is across different harnesses.
 
@@ -11,9 +11,11 @@ A **hooks configuration compatibility layer** for DeepSeek Harness (dsh): it rea
 - Three integration modes: dsh plugin (Cordis `apply`), stdio JSON-lines protocol (any host), one-shot CLI
 
 ```
-hooks-adapter/
+dsh-hooks-adapter/
 ├── package.json        # dsh bundle manifest (dsh.bundle + exports)
 ├── cordis.patch.yml    # composite package layer: inserts this plugin into the plugin tree
+├── locale/             # plugin card texts (en, ru) for the DSH Plugins panel
+├── icon.svg            # plugin card icon
 ├── dsh/plugin.js       # dsh entry: Cordis plugin (name + apply(ctx, config))
 ├── lib/                # runtime core (usable independently of dsh)
 │   ├── index.js        # CLI entry + programmatic API exports
@@ -27,7 +29,7 @@ hooks-adapter/
 │   └── serve.js        # stdio JSON-lines protocol server
 ├── docs/               # config formats, event mapping, contract, integration notes, CLI guide
 ├── examples/           # four-dialect example configs + local mock LLM
-└── test/               # node:test tests (111 items)
+└── test/               # node:test tests (116 items)
 ```
 
 ## What It Can Do
@@ -74,7 +76,7 @@ The four handler kinds (the `type` field in config follows each harness's conven
 
 ```sh
 # From a directory containing this plugin checkout
-dsh plugin --profile demo add ./hooks-adapter
+dsh plugin --profile demo add ./dsh-hooks-adapter
 dsh --profile demo
 ```
 
@@ -94,10 +96,12 @@ Integration details: [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ## Installing in DSH
 
-Install directly from the GitHub repository with the dsh plugin command:
+Install from npm, or directly from the GitHub repository:
 
 ```sh
-dsh plugin --profile demo add github:JohnXu22786/hooks-adapter
+dsh plugin --profile demo add dsh-hooks-adapter
+# or, before the npm release is out:
+dsh plugin --profile demo add github:Vertudo/dsh-hooks-adapter
 ```
 
 The package is a dsh bundle (`dsh.bundle.patch` → `cordis.patch.yml`); once added, it inserts itself into the plugin tree and automatically discovers hooks configs on the next dsh run. Remove it with:
@@ -123,6 +127,8 @@ node lib/index.js run --event PreToolUse --payload payload.json
 node lib/index.js dump                # print the merged effective config
 node lib/index.js list                # list discovered config files
 ```
+
+CLI reference: [docs/CLI.md](docs/CLI.md).
 
 ## Where the Config Comes From
 
@@ -177,7 +183,7 @@ Full semantics (blockability, matcher rules, payload fields): [docs/EVENTS.md](d
 node --test
 ```
 
-(The default test-discovery mode runs all 111 tests; helper scripts live in `test-support/` and are not mistaken for tests.)
+(The default test-discovery mode runs all 116 tests; helper scripts live in `test-support/` and are not mistaken for tests.)
 
 ## License
 

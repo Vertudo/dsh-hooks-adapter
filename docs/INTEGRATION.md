@@ -37,12 +37,12 @@ lib/                # 运行时核心（纯 Node，无依赖，可独立使用�
 
 ```sh
 # 在包含本插件 checkout 的目录执行（相对路径会锚定到调用目录）
-dsh plugin --profile demo add ./hooks-adapter
+dsh plugin --profile demo add ./dsh-hooks-adapter
 dsh --profile demo --dump-config   # 可见 "# == hooks-adapter" 层
 dsh --profile demo
 ```
 
-也可以发布到 npm 后 `dsh plugin add hooks-adapter`。本插件是纯 JS、无构建步骤，git 安装不需要 `prepare` 脚本授权。
+也可以发布到 npm 后 `dsh plugin add dsh-hooks-adapter`。本插件是纯 JS、无构建步骤，git 安装不需要 `prepare` 脚本授权。
 
 ## 插件配置行
 

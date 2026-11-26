@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hooks Adapter",
+    "description": "A hooks compatibility layer for DeepSeek Harness: it reads hooks declarations from Claude Code, Codex and opencode configs as-is and runs them on dsh — shell commands, webhooks, oracle (LLM) evaluations and proxy (subagent) handlers. PreToolUse can block or ask before a tool runs; prompt and session events inject context; timeouts and the failure policy are configurable. Nothing is migrated: existing configs stay unchanged.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 — 2026-11-26
+
+Prepared for npm publication. `package.json`: `repository` / `homepage` / `bugs` /
+`author` / `publishConfig`, `engines.dsh >=0.2.2 <0.3.0`, plugin-card fields
+(`icon`, `locale/*.json`, `docs/DETAIL.md` + `docs/DETAIL.ru.md`); `CHANGELOG.md`
+added to `files`. Docs now install `dsh-hooks-adapter` (npm name or the
+`Vertudo/dsh-hooks-adapter` GitHub repo) instead of the upstream package; the test
+count in the README tree is corrected to 116.
+
 ## 0.1.3 — 2026-11-20
 
 Fork-only fix: `cordis.patch.yml` still carried `name: hooks-adapter` after the package was renamed,
